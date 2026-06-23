@@ -10,6 +10,20 @@ import java.util.UUID;
 
 public class DevOpsTools {
 
+    private static final ThreadLocal<DiagnosticReport> activeReportCache = new ThreadLocal<>();
+
+    public static void cacheReport(DiagnosticReport report) {
+        activeReportCache.set(report);
+    }
+
+    public static DiagnosticReport getCacheReport() {
+        return activeReportCache.get();
+    }
+
+    public static void clearCacheReport() {
+        activeReportCache.remove();
+    }
+
     @Tool("Retrieves active cluster configurations and environment nodes metadata")
     public String getEnvDetails(){
         System.out.println("[NATIVE CODE] -> Fetching telemetry data from K8s cluster...");
