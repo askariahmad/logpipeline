@@ -15,7 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Configuration
 // This entire live configuration file only loads if mock mode is turned off
 @ConditionalOnProperty(name = "app.ai.mock.enabled", havingValue = "false", matchIfMissing = true)
@@ -25,6 +27,7 @@ public class LogPipelineConfig {
     public ChatModel chatModel(@Value("${app.ai.gemini.api-key}") String apiKey,
                                @Value("${app.ai.gemini.model-name}") String modelName,
                                @Value("${app.ai.gemini.temperature}") Double temperature) {
+        log.info("Initializing Google Gemini ChatModel with model: {}", modelName);
         return GoogleAiGeminiChatModel.builder()
                 .apiKey(apiKey)
                 .modelName(modelName)
@@ -34,6 +37,7 @@ public class LogPipelineConfig {
 
     @Bean
     public LogAnalyzerAgent logAnalyzerAgent(ChatModel chatModel){
+        log.info("Creating LogAnalyzerAgent with DevOpsTools");
         return AiServices.builder(LogAnalyzerAgent.class)
                 .chatModel(chatModel)
                 .tools(new DevOpsTools())
@@ -42,6 +46,7 @@ public class LogPipelineConfig {
 
     @Bean
     public AlertRouterAgent alertRouterAgent(ChatModel chatModel){
+        log.info("Creating AlertRouterAgent with DevOpsTools");
         return AiServices.builder(AlertRouterAgent.class)
                 .chatModel(chatModel)
                 .tools(new DevOpsTools())
@@ -51,12 +56,14 @@ public class LogPipelineConfig {
     @Bean
     public TriageSupervisor triageSupervisor(ChatModel chatModel, LogAnalyzerAgent logAnalyzerAgent, AlertRouterAgent alertRouterAgent, LogIncidentRepository logIncidentRepository)
     {
+        log.info("Creating TriageSupervisor with LogOrchestratorTool");
         LogOrchestratorTool logOrchestratorTool = LogOrchestratorTool.builder()
                 .logAnalyzerAgent(logAnalyzerAgent)
                 .alertRouterAgent(alertRouterAgent)
                 .incidentRepository(logIncidentRepository)
                 .build();
 
+        log.info("Wiring TriageSupervisor with inter-agent orchestration tools");
         return AiServices.builder(TriageSupervisor.class)
                 .chatMemory(MessageWindowChatMemory.withMaxMessages(10))
                 .chatModel(chatModel)

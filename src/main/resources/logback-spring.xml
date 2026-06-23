@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <springProperty scope="context" name="splunkUrl" source="splunk.hec.url" defaultValue="https://localhost:8088"/>
+    <springProperty scope="context" name="splunkToken" source="splunk.hec.token" defaultValue="fea3244b-e60c-4a56-aa6a-bebbe32569ec"/>
+    <springProperty scope="context" name="splunkSource" source="splunk.hec.sourcetype" defaultValue="log_pipeline_dev"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="SPLUNK" class="com.splunk.logging.HttpEventCollectorLogbackAppender">
+        <url>${splunkUrl}</url>
+        <token>${splunkToken}</token>
+        <sourcetype>${splunkSource}</sourcetype>
+        <disableCertificateValidation>true</disableCertificateValidation> <batch_size_count>1</batch_size_count>
+        <batch_size_bytes>1</batch_size_bytes>
+
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg</pattern>
+        </layout>
+    </appender>
+
+    <logger name="dev.langchain4j" level="WARN" additivity="false">
+        <appender-ref ref="CONSOLE" />
+    </logger>
+    <logger name="com.learning.logpipeline.service.SplunkPollingService" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE" />
+    </logger>
+    <logger name="com.learning.logpipeline.agent" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE" />
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="SPLUNK" /> </root>
+
+</configuration>

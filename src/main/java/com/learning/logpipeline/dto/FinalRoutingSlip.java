@@ -4,5 +4,6 @@ public record FinalRoutingSlip(
         String targetTeam,
         String actionTaken,
         String ticketId,
-        String summaryMarkdown
+        String summaryMarkdown,
+        Boolean isDuplicate
 ) { }

@@ -11,10 +11,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
 import java.util.Optional;
 
+@Slf4j
 @Builder
 public class LogOrchestratorTool {
 
@@ -33,23 +35,28 @@ public class LogOrchestratorTool {
 
     @Tool("Analyzes raw logs to isolate failing code locations and component root causes")
     public DiagnosticReport analyzeLog(String rawLogDump) {
+        log.info("[Orchestrator] Step 1: Analyzing raw log dump");
         threadRawLog.set(rawLogDump);
         DiagnosticReport report = logAnalyzerAgent.analyzeLog(rawLogDump);
+        log.debug("[Orchestrator] Diagnostic report: {}", report);
         threadReport.set(report);
         return report;
     }
 
     @Tool("Evaluates diagnostic details to route tickets, automatically suppressing duplicates if an open tracking issue already exists")
     public FinalRoutingSlip route(String summaryMarkdown) {
+        log.info("[Orchestrator] Step 2: Evaluating and routing diagnostic report");
         DiagnosticReport report = threadReport.get();
         String rawLog = threadRawLog.get();
 
         if (report == null) {
+            log.warn("[Orchestrator] No diagnostic report found, routing based on summary markdown only");
             return alertRouterAgent.routeAlert(summaryMarkdown);
         }
 
         try{
             String fingerPrint = report.component() + " : " + report.rootCause();
+            log.debug("[Orchestrator] Calculated fingerprint: {}", fingerPrint);
             Optional<LogIncident> activeTickets = incidentRepository.findByStructuralFingerprintAndTicketStatus(fingerPrint, "OPEN");
             if (activeTickets.isPresent()) {
                 LogIncident existingIncident = activeTickets.get();
@@ -57,12 +64,13 @@ public class LogOrchestratorTool {
                 existingIncident.setTimestamp(Instant.now());
                 incidentRepository.save(existingIncident);
 
-                System.out.println("[ORCHESTRATOR INTERCEPT] Found open ticket " +
-                        existingIncident.getRoutingSlip().ticketId() + ". Bypassing secondary router engine.");
+                log.info("[Orchestrator] Found open ticket {}. Incrementing occurrence count and bypassing routing.", existingIncident.getRoutingSlip().ticketId());
                 return existingIncident.getRoutingSlip();
             }
 
+            log.info("[Orchestrator] No open tickets found. Routing for new incident creation.");
             FinalRoutingSlip newSlip  = alertRouterAgent.routeAlert(summaryMarkdown);
+            log.debug("[Orchestrator] New routing slip: {}", newSlip);
 
             LogIncident logIncident = LogIncident.builder()
                     .structuralFingerprint(fingerPrint)
@@ -71,6 +79,7 @@ public class LogOrchestratorTool {
                     .routingSlip(newSlip)
                     .build();
             incidentRepository.save(logIncident);
+            log.info("[Orchestrator] New incident saved with fingerprint: {}", fingerPrint);
             return newSlip;
         }finally {
             threadReport.remove();

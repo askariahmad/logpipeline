@@ -1,0 +1,119 @@
+[
+  {
+    "keyword": "database",
+    "report": {
+      "rootCause": "Connection timeout error",
+      "environment": "prod-aws-node-09",
+      "component": "com.zaxxer.hikari.pool.PoolBase",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "API",
+    "report": {
+      "rootCause": "API key expired",
+      "environment": "prod-aws-node-08",
+      "component": "com.learning.logpipeline.service.ApiService",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "authentication",
+    "report": {
+      "rootCause": "Invalid credentials",
+      "environment": "prod-aws-node-07",
+      "component": "com.learning.logpipeline.service.AuthService",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "NullPointerException",
+    "report": {
+      "rootCause": "Null Pointer Exception",
+      "environment": "prod-jvm-instance-01",
+      "component": "com.learning.logpipeline.processor.DataProcessor",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "OutOfMemoryError",
+    "report": {
+      "rootCause": "Out of Memory Error",
+      "environment": "prod-jvm-instance-02",
+      "component": "com.learning.logpipeline.service.MemoryIntensiveService",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "AccessDeniedException",
+    "report": {
+      "rootCause": "Access Denied",
+      "environment": "prod-security-gateway-01",
+      "component": "com.learning.logpipeline.security.SecurityFilter",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "InvalidBearerTokenException",
+    "report": {
+      "rootCause": "Invalid Token",
+      "environment": "prod-security-gateway-02",
+      "component": "com.learning.logpipeline.security.TokenValidator",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "FileNotFoundException",
+    "report": {
+      "rootCause": "File Not Found",
+      "environment": "prod-batch-server-01",
+      "component": "com.learning.logpipeline.batch.FileReader",
+      "requiresImmediateEscalation": false
+    }
+  },
+  {
+    "keyword": "DiskSpace",
+    "report": {
+      "rootCause": "Insufficient Disk Space",
+      "environment": "prod-batch-server-02",
+      "component": "com.learning.logpipeline.batch.FileWriter",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "ServiceUnavailableException",
+    "report": {
+      "rootCause": "Service Unavailable (503)",
+      "environment": "prod-api-gateway-01",
+      "component": "com.learning.logpipeline.proxy.GatewayProxy",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "BadGatewayException",
+    "report": {
+      "rootCause": "Bad Gateway (502)",
+      "environment": "prod-api-gateway-02",
+      "component": "com.learning.logpipeline.proxy.GatewayProxy",
+      "requiresImmediateEscalation": true
+    }
+  },
+  {
+    "keyword": "RateLimitExceededException",
+    "report": {
+      "rootCause": "Rate Limit Exceeded",
+      "environment": "prod-api-gateway-03",
+      "component": "com.learning.logpipeline.proxy.GatewayProxy",
+      "requiresImmediateEscalation": false
+    }
+  },
+  {
+    "keyword": "default",
+    "report": {
+      "rootCause": "Unknown error",
+      "environment": "prod-aws-node-06",
+      "component": "com.learning.logpipeline.service.UnknownService",
+      "requiresImmediateEscalation": true
+    }
+  }
+]
